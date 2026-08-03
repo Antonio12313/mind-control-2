@@ -1,8 +1,8 @@
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
+import { FormSection, FormSections } from '@/components/form-section';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -48,130 +48,148 @@ export default function AppointmentForm({
     );
 
     return (
-        <Form {...form} className="max-w-2xl">
+        <Form {...form}>
             {({ processing, errors }) => (
-                <Card>
-                    <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="grid gap-2 sm:col-span-2">
-                            <Label htmlFor="patient_id">Paciente</Label>
-                            <Select
-                                value={patientId}
-                                onValueChange={setPatientId}
-                            >
-                                <SelectTrigger
-                                    id="patient_id"
-                                    className="w-full"
-                                >
-                                    <SelectValue placeholder="Selecione um paciente" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {patients.map((patient) => (
-                                        <SelectItem
-                                            key={patient.id}
-                                            value={String(patient.id)}
-                                        >
-                                            {patient.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <input
-                                type="hidden"
-                                name="patient_id"
-                                value={patientId}
-                            />
-                            <InputError message={errors.patient_id} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="scheduled_at">Data e hora</Label>
-                            <Input
-                                id="scheduled_at"
-                                name="scheduled_at"
-                                type="datetime-local"
-                                required
-                                defaultValue={
-                                    appointment
-                                        ? toDatetimeLocal(
-                                              appointment.scheduled_at,
-                                          )
-                                        : ''
-                                }
-                            />
-                            <InputError message={errors.scheduled_at} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="duration_minutes">
-                                Duração (minutos)
-                            </Label>
-                            <Input
-                                id="duration_minutes"
-                                name="duration_minutes"
-                                type="number"
-                                min={5}
-                                max={480}
-                                required
-                                defaultValue={
-                                    appointment?.duration_minutes ?? 30
-                                }
-                            />
-                            <InputError message={errors.duration_minutes} />
-                        </div>
-
-                        {appointment && (
+                <>
+                    <FormSections>
+                        <FormSection
+                            title="Consulta"
+                            description="Paciente, data e duração do atendimento."
+                        >
                             <div className="grid gap-2 sm:col-span-2">
-                                <Label htmlFor="status">Status</Label>
+                                <Label htmlFor="patient_id">Paciente</Label>
                                 <Select
-                                    value={status}
-                                    onValueChange={(value) =>
-                                        setStatus(value as AppointmentStatus)
-                                    }
+                                    value={patientId}
+                                    onValueChange={setPatientId}
                                 >
                                     <SelectTrigger
-                                        id="status"
+                                        id="patient_id"
                                         className="w-full"
                                     >
-                                        <SelectValue />
+                                        <SelectValue placeholder="Selecione um paciente" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {STATUSES.map((item) => (
+                                        {patients.map((patient) => (
                                             <SelectItem
-                                                key={item.value}
-                                                value={item.value}
+                                                key={patient.id}
+                                                value={String(patient.id)}
                                             >
-                                                {item.label}
+                                                {patient.name}
                                             </SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
                                 <input
                                     type="hidden"
-                                    name="status"
-                                    value={status}
+                                    name="patient_id"
+                                    value={patientId}
                                 />
-                                <InputError message={errors.status} />
+                                <InputError message={errors.patient_id} />
                             </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="scheduled_at">
+                                    Data e hora
+                                </Label>
+                                <Input
+                                    id="scheduled_at"
+                                    name="scheduled_at"
+                                    type="datetime-local"
+                                    required
+                                    defaultValue={
+                                        appointment
+                                            ? toDatetimeLocal(
+                                                  appointment.scheduled_at,
+                                              )
+                                            : ''
+                                    }
+                                />
+                                <InputError message={errors.scheduled_at} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="duration_minutes">
+                                    Duração (minutos)
+                                </Label>
+                                <Input
+                                    id="duration_minutes"
+                                    name="duration_minutes"
+                                    type="number"
+                                    min={5}
+                                    max={480}
+                                    required
+                                    defaultValue={
+                                        appointment?.duration_minutes ?? 30
+                                    }
+                                />
+                                <InputError message={errors.duration_minutes} />
+                            </div>
+                        </FormSection>
+
+                        {appointment && (
+                            <FormSection
+                                title="Status"
+                                description="Marcar como concluída lança o valor da sessão no financeiro."
+                            >
+                                <div className="grid gap-2 sm:col-span-2">
+                                    <Select
+                                        value={status}
+                                        onValueChange={(value) =>
+                                            setStatus(
+                                                value as AppointmentStatus,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            id="status"
+                                            className="w-full"
+                                        >
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {STATUSES.map((item) => (
+                                                <SelectItem
+                                                    key={item.value}
+                                                    value={item.value}
+                                                >
+                                                    {item.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <input
+                                        type="hidden"
+                                        name="status"
+                                        value={status}
+                                    />
+                                    <InputError message={errors.status} />
+                                </div>
+                            </FormSection>
                         )}
 
-                        <div className="grid gap-2 sm:col-span-2">
-                            <Label htmlFor="notes">Observações</Label>
-                            <Textarea
-                                id="notes"
-                                name="notes"
-                                rows={4}
-                                defaultValue={appointment?.notes ?? ''}
-                            />
-                            <InputError message={errors.notes} />
-                        </div>
-                    </CardContent>
+                        <FormSection
+                            title="Observações"
+                            description="Anotações sobre a consulta."
+                        >
+                            <div className="grid gap-2 sm:col-span-2">
+                                <Textarea
+                                    id="notes"
+                                    name="notes"
+                                    rows={4}
+                                    defaultValue={appointment?.notes ?? ''}
+                                    aria-label="Observações"
+                                />
+                                <InputError message={errors.notes} />
+                            </div>
+                        </FormSection>
+                    </FormSections>
 
-                    <CardFooter className="justify-end gap-2 border-t pt-6">
+                    <div className="flex justify-end pt-8">
                         <Button type="submit" disabled={processing}>
                             {submitLabel}
                         </Button>
-                    </CardFooter>
-                </Card>
+                    </div>
+                </>
             )}
         </Form>
     );

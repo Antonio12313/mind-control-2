@@ -34,7 +34,7 @@ class PatientController extends Controller
     {
         $this->patients->create($request->validated(), $request->user());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Patient created.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Paciente cadastrado.')]);
 
         return to_route('patients.index');
     }
@@ -50,7 +50,7 @@ class PatientController extends Controller
     {
         $this->patients->update($patient, $request->validated());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Patient updated.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Paciente atualizado.')]);
 
         return to_route('patients.index');
     }
@@ -59,7 +59,7 @@ class PatientController extends Controller
     {
         $this->patients->delete($patient);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Patient deleted.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Paciente excluído.')]);
 
         return to_route('patients.index');
     }

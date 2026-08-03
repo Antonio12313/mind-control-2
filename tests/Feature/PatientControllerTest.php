@@ -38,6 +38,7 @@ class PatientControllerTest extends TestCase
             'document' => '123.456.789-00',
             'phone' => '(11) 91234-5678',
             'email' => 'maria@example.com',
+            'billing_type' => 'private',
         ]);
 
         $response->assertRedirect(route('patients.index'));
@@ -67,6 +68,7 @@ class PatientControllerTest extends TestCase
 
         $response = $this->put(route('patients.update', $patient), [
             'name' => 'New Name',
+            'billing_type' => 'private',
         ]);
 
         $response->assertRedirect(route('patients.index'));

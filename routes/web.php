@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FinancialEntryController;
 use App\Http\Controllers\PatientController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('patients', PatientController::class)->except('show');
     Route::resource('appointments', AppointmentController::class)->except('show');
+    Route::resource('financial-entries', FinancialEntryController::class)->except('show');
 });
 
 require __DIR__.'/settings.php';

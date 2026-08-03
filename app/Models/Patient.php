@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BillingType;
 use Database\Factories\PatientFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,10 +21,13 @@ use Illuminate\Support\Carbon;
  * @property string|null $email
  * @property string|null $address
  * @property string|null $notes
+ * @property BillingType $billing_type
+ * @property string|null $insurance_name
+ * @property string|null $session_price
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'document', 'birth_date', 'phone', 'email', 'address', 'notes'])]
+#[Fillable(['name', 'document', 'birth_date', 'phone', 'email', 'address', 'notes', 'billing_type', 'insurance_name', 'session_price'])]
 class Patient extends Model
 {
     /** @use HasFactory<PatientFactory> */
@@ -36,6 +40,8 @@ class Patient extends Model
     {
         return [
             'birth_date' => 'date',
+            'billing_type' => BillingType::class,
+            'session_price' => 'decimal:2',
         ];
     }
 
@@ -53,5 +59,13 @@ class Patient extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    /**
+     * @return HasMany<FinancialEntry, $this>
+     */
+    public function financialEntries(): HasMany
+    {
+        return $this->hasMany(FinancialEntry::class);
     }
 }
