@@ -1,0 +1,55 @@
+{
+  "$schema": "Sencia Clínica design tokens — single source of truth for web (resources/css/app.css) and future mobile clients. Keep both in sync with this file.",
+  "font": {
+    "sans": "Instrument Sans"
+  },
+  "radius": {
+    "sm": 4,
+    "md": 8,
+    "lg": 10
+  },
+  "colors": {
+    "light": {
+      "background": "#EAD9C4",
+      "foreground": "#4A2E24",
+      "card": "#F3E9DC",
+      "cardForeground": "#4A2E24",
+      "popover": "#F3E9DC",
+      "popoverForeground": "#4A2E24",
+      "primary": "#9A5142",
+      "primaryForeground": "#FBF3EA",
+      "secondary": "#E4D2BC",
+      "secondaryForeground": "#4A2E24",
+      "muted": "#E4D2BC",
+      "mutedForeground": "#8A6F62",
+      "accent": "#C48770",
+      "accentForeground": "#3A241C",
+      "destructive": "#B3261E",
+      "destructiveForeground": "#FBF3EA",
+      "border": "#D9C4AC",
+      "input": "#D9C4AC",
+      "ring": "#9A5142"
+    },
+    "dark": {
+      "background": "#201510",
+      "foreground": "#F3E9DC",
+      "card": "#2A1D16",
+      "cardForeground": "#F3E9DC",
+      "popover": "#2A1D16",
+      "popoverForeground": "#F3E9DC",
+      "primary": "#C48770",
+      "primaryForeground": "#201510",
+      "secondary": "#3A281F",
+      "secondaryForeground": "#F3E9DC",
+      "muted": "#3A281F",
+      "mutedForeground": "#C9AF9B",
+      "accent": "#7A3E32",
+      "accentForeground": "#F3E9DC",
+      "destructive": "#E5484D",
+      "destructiveForeground": "#201510",
+      "border": "#453126",
+      "input": "#453126",
+      "ring": "#C48770"
+    }
+  }
+}
