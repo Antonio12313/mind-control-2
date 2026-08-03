@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\AppointmentStatus;
+use App\Models\Appointment;
+use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
+
+class AppointmentService
+{
+    /**
+     * @return LengthAwarePaginator<int, Appointment>
+     */
+    public function paginate(Request $request): LengthAwarePaginator
+    {
+        return QueryBuilder::for(Appointment::class)
+            ->allowedFilters(
+                AllowedFilter::exact('patient_id'),
+                AllowedFilter::exact('professional_id'),
+                AllowedFilter::exact('status'),
+            )
+            ->allowedSorts('scheduled_at')
+            ->defaultSort('scheduled_at')
+            ->with(['patient', 'professional'])
+            ->paginate(15)
+            ->withQueryString();
+    }
+
+    /**
+     * @return Collection<int, Appointment>
+     */
+    public function todayFor(?int $professionalId = null): Collection
+    {
+        return Appointment::query()
+            ->with(['patient', 'professional'])
+            ->whereBetween('scheduled_at', [today(), today()->endOfDay()])
+            ->when($professionalId, fn ($query) => $query->where('professional_id', $professionalId))
+            ->orderBy('scheduled_at')
+            ->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function create(array $data, User $creator): Appointment
+    {
+        $scheduledAt = Carbon::parse($data['scheduled_at']);
+
+        $this->guardAgainstConflict((int) $data['professional_id'], $scheduledAt, (int) $data['duration_minutes']);
+
+        $appointment = new Appointment($data);
+        $appointment->scheduled_at = $scheduledAt;
+        $appointment->status = AppointmentStatus::Scheduled;
+        $appointment->created_by = $creator->id;
+        $appointment->save();
+
+        return $appointment;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function update(Appointment $appointment, array $data): Appointment
+    {
+        $scheduledAt = Carbon::parse($data['scheduled_at']);
+
+        $this->guardAgainstConflict(
+            (int) $data['professional_id'],
+            $scheduledAt,
+            (int) $data['duration_minutes'],
+            $appointment->id,
+        );
+
+        $appointment->update([
+            ...$data,
+            'scheduled_at' => $scheduledAt,
+        ]);
+
+        return $appointment;
+    }
+
+    public function delete(Appointment $appointment): void
+    {
+        $appointment->delete();
+    }
+
+    /**
+     * Two appointments for the same professional conflict when their
+     * [scheduled_at, scheduled_at + duration) ranges overlap.
+     */
+    public function hasConflict(
+        int $professionalId,
+        Carbon $scheduledAt,
+        int $durationMinutes,
+        ?int $excludeAppointmentId = null,
+    ): bool {
+        $end = $scheduledAt->clone()->addMinutes($durationMinutes);
+
+        return Appointment::query()
+            ->where('professional_id', $professionalId)
+            ->where('status', '!=', AppointmentStatus::Cancelled)
+            ->when($excludeAppointmentId, fn ($query) => $query->where('id', '!=', $excludeAppointmentId))
+            ->get()
+            ->contains(fn (Appointment $appointment) => $appointment->scheduled_at->lt($end) && $appointment->endsAt()->gt($scheduledAt));
+    }
+
+    private function guardAgainstConflict(
+        int $professionalId,
+        Carbon $scheduledAt,
+        int $durationMinutes,
+        ?int $excludeAppointmentId = null,
+    ): void {
+        if ($this->hasConflict($professionalId, $scheduledAt, $durationMinutes, $excludeAppointmentId)) {
+            throw ValidationException::withMessages([
+                'scheduled_at' => __('This professional already has an appointment at this time.'),
+            ]);
+        }
+    }
+}
