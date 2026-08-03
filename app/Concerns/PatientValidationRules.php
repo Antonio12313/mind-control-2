@@ -2,6 +2,7 @@
 
 namespace App\Concerns;
 
+use App\Enums\BillingType;
 use App\Models\Patient;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
@@ -30,6 +31,9 @@ trait PatientValidationRules
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'billing_type' => ['required', Rule::enum(BillingType::class)],
+            'insurance_name' => ['required_if:billing_type,'.BillingType::Insurance->value, 'nullable', 'string', 'max:255'],
+            'session_price' => ['nullable', 'numeric', 'min:0', 'max:99999.99'],
         ];
     }
 }

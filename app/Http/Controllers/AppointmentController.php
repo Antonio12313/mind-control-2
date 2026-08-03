@@ -35,7 +35,7 @@ class AppointmentController extends Controller
     {
         $this->appointments->create($request->validated(), $request->user());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Appointment scheduled.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Consulta agendada.')]);
 
         return to_route('appointments.index');
     }
@@ -50,9 +50,9 @@ class AppointmentController extends Controller
 
     public function update(UpdateAppointmentRequest $request, Appointment $appointment): RedirectResponse
     {
-        $this->appointments->update($appointment, $request->validated());
+        $this->appointments->update($appointment, $request->validated(), $request->user());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Appointment updated.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Consulta atualizada.')]);
 
         return to_route('appointments.index');
     }
@@ -61,7 +61,7 @@ class AppointmentController extends Controller
     {
         $this->appointments->delete($appointment);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Appointment deleted.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Consulta excluída.')]);
 
         return to_route('appointments.index');
     }

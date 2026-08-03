@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Calendar, LayoutGrid, Users } from 'lucide-react';
+import { Calendar, LayoutGrid, Users, Wallet } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as appointmentsIndex } from '@/routes/appointments';
+import { index as financialEntriesIndex } from '@/routes/financial-entries';
 import { index as patientsIndex } from '@/routes/patients';
 import type { NavItem } from '@/types';
 
@@ -32,6 +33,11 @@ const mainNavItems: NavItem[] = [
         title: 'Agendamentos',
         href: appointmentsIndex(),
         icon: Calendar,
+    },
+    {
+        title: 'Financeiro',
+        href: financialEntriesIndex(),
+        icon: Wallet,
     },
 ];
 

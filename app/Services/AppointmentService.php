@@ -15,6 +15,8 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class AppointmentService
 {
+    public function __construct(private readonly FinancialEntryService $financialEntries) {}
+
     /**
      * @return LengthAwarePaginator<int, Appointment>
      */
@@ -72,9 +74,14 @@ class AppointmentService
      * The professional never changes after creation; only the schedule,
      * duration, notes, and status can be updated.
      *
+     * Marking an appointment completed generates its income entry in the
+     * financial module (see FinancialEntryService::createForCompletedAppointment);
+     * this is idempotent, so re-saving an already-completed appointment
+     * won't create a duplicate.
+     *
      * @param  array<string, mixed>  $data
      */
-    public function update(Appointment $appointment, array $data): Appointment
+    public function update(Appointment $appointment, array $data, User $actor): Appointment
     {
         $scheduledAt = Carbon::parse($data['scheduled_at']);
 
@@ -89,6 +96,10 @@ class AppointmentService
             ...$data,
             'scheduled_at' => $scheduledAt,
         ]);
+
+        if ($appointment->status === AppointmentStatus::Completed) {
+            $this->financialEntries->createForCompletedAppointment($appointment, $actor);
+        }
 
         return $appointment;
     }
@@ -126,7 +137,7 @@ class AppointmentService
     ): void {
         if ($this->hasConflict($professionalId, $scheduledAt, $durationMinutes, $excludeAppointmentId)) {
             throw ValidationException::withMessages([
-                'scheduled_at' => __('This professional already has an appointment at this time.'),
+                'scheduled_at' => __('Já existe uma consulta agendada nesse horário.'),
             ]);
         }
     }

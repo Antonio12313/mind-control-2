@@ -4,6 +4,7 @@ import { useState } from 'react';
 import PatientController from '@/actions/App/Http/Controllers/PatientController';
 import Heading from '@/components/heading';
 import { Pagination } from '@/components/pagination';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -77,6 +78,7 @@ export default function PatientsIndex({ patients, filters }: Props) {
                                 <th className="px-4 py-3 font-medium">
                                     Documento
                                 </th>
+                                <th className="px-4 py-3 font-medium">Tipo</th>
                                 <th className="px-4 py-3 font-medium">
                                     Telefone
                                 </th>
@@ -92,6 +94,21 @@ export default function PatientsIndex({ patients, filters }: Props) {
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
                                         {patient.document ?? '—'}
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        <Badge
+                                            variant={
+                                                patient.billing_type ===
+                                                'insurance'
+                                                    ? 'secondary'
+                                                    : 'outline'
+                                            }
+                                        >
+                                            {patient.billing_type ===
+                                            'insurance'
+                                                ? 'Convênio'
+                                                : 'Particular'}
+                                        </Badge>
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
                                         {patient.phone ?? '—'}
@@ -158,7 +175,7 @@ export default function PatientsIndex({ patients, filters }: Props) {
                             {patients.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={5}
+                                        colSpan={6}
                                         className="px-4 py-8 text-center text-muted-foreground"
                                     >
                                         Nenhum paciente encontrado.
