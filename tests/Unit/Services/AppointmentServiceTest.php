@@ -96,7 +96,6 @@ class AppointmentServiceTest extends TestCase
 
     public function test_create_throws_a_validation_exception_on_conflict(): void
     {
-        $creator = User::factory()->create();
         $professional = User::factory()->create();
         $patient = Patient::factory()->create();
 
@@ -110,9 +109,23 @@ class AppointmentServiceTest extends TestCase
 
         (new AppointmentService)->create([
             'patient_id' => $patient->id,
-            'professional_id' => $professional->id,
             'scheduled_at' => '2026-01-10 10:15:00',
             'duration_minutes' => 30,
-        ], $creator);
+        ], $professional);
+    }
+
+    public function test_create_assigns_the_acting_user_as_the_professional(): void
+    {
+        $professional = User::factory()->create();
+        $patient = Patient::factory()->create();
+
+        $appointment = (new AppointmentService)->create([
+            'patient_id' => $patient->id,
+            'scheduled_at' => '2026-01-10 10:00:00',
+            'duration_minutes' => 30,
+        ], $professional);
+
+        $this->assertSame($professional->id, $appointment->professional_id);
+        $this->assertSame($professional->id, $appointment->created_by);
     }
 }

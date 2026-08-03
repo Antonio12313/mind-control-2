@@ -92,8 +92,7 @@ export default function Dashboard({ stats, todayAppointments }: Props) {
                                         ).toLocaleTimeString('pt-BR', {
                                             hour: '2-digit',
                                             minute: '2-digit',
-                                        })}{' '}
-                                        · {appointment.professional?.name}
+                                        })}
                                     </p>
                                 </div>
                                 <Badge variant="secondary">

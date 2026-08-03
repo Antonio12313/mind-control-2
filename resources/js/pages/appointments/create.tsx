@@ -7,10 +7,9 @@ import type { Patient } from '@/types/clinic';
 
 type Props = {
     patients: Patient[];
-    professionals: { id: number; name: string }[];
 };
 
-export default function AppointmentsCreate({ patients, professionals }: Props) {
+export default function AppointmentsCreate({ patients }: Props) {
     return (
         <>
             <Head title="Novo agendamento" />
@@ -23,7 +22,6 @@ export default function AppointmentsCreate({ patients, professionals }: Props) {
 
                 <AppointmentForm
                     patients={patients}
-                    professionals={professionals}
                     form={AppointmentController.store.form()}
                     submitLabel="Agendar"
                 />
