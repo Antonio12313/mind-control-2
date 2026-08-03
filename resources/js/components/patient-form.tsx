@@ -1,6 +1,10 @@
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
-import { FormSection, FormSections } from '@/components/form-section';
+import {
+    FormActions,
+    FormSection,
+    FormSections,
+} from '@/components/form-section';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -202,13 +206,13 @@ export default function PatientForm({ patient, form, submitLabel }: Props) {
                                 <InputError message={errors.notes} />
                             </div>
                         </FormSection>
-                    </FormSections>
 
-                    <div className="flex justify-end pt-8">
-                        <Button type="submit" disabled={processing}>
-                            {submitLabel}
-                        </Button>
-                    </div>
+                        <FormActions>
+                            <Button type="submit" disabled={processing}>
+                                {submitLabel}
+                            </Button>
+                        </FormActions>
+                    </FormSections>
                 </>
             )}
         </Form>
