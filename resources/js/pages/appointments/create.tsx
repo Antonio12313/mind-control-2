@@ -15,7 +15,7 @@ export default function AppointmentsCreate({ patients, professionals }: Props) {
         <>
             <Head title="Novo agendamento" />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <Heading
                     title="Novo agendamento"
                     description="Agende uma consulta para um paciente"
