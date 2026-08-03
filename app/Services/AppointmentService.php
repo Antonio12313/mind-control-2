@@ -97,9 +97,20 @@ class AppointmentService
             'scheduled_at' => $scheduledAt,
         ]);
 
-        if ($appointment->status === AppointmentStatus::Completed) {
-            $this->financialEntries->createForCompletedAppointment($appointment, $actor);
-        }
+        $this->generateFinancialEntryIfCompleted($appointment, $actor);
+
+        return $appointment;
+    }
+
+    /**
+     * Quick status change (e.g. from the appointments list or the day's
+     * agenda) without touching the rest of the appointment.
+     */
+    public function updateStatus(Appointment $appointment, AppointmentStatus $status, User $actor): Appointment
+    {
+        $appointment->update(['status' => $status]);
+
+        $this->generateFinancialEntryIfCompleted($appointment, $actor);
 
         return $appointment;
     }
@@ -139,6 +150,13 @@ class AppointmentService
             throw ValidationException::withMessages([
                 'scheduled_at' => __('Já existe uma consulta agendada nesse horário.'),
             ]);
+        }
+    }
+
+    private function generateFinancialEntryIfCompleted(Appointment $appointment, User $actor): void
+    {
+        if ($appointment->status === AppointmentStatus::Completed) {
+            $this->financialEntries->createForCompletedAppointment($appointment, $actor);
         }
     }
 }

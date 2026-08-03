@@ -17,7 +17,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('patients', PatientController::class)->except('show');
+
+    Route::patch('appointments/{appointment}/status', [AppointmentController::class, 'updateStatus'])
+        ->name('appointments.update-status');
     Route::resource('appointments', AppointmentController::class)->except('show');
+
     Route::resource('financial-entries', FinancialEntryController::class)->except('show');
 });
 

@@ -13,15 +13,9 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { APPOINTMENT_STATUSES } from '@/lib/appointment-status';
 import type { Appointment, AppointmentStatus, Patient } from '@/types/clinic';
 import type { RouteFormDefinition } from '@/wayfinder';
-
-const STATUSES: { value: AppointmentStatus; label: string }[] = [
-    { value: 'scheduled', label: 'Agendado' },
-    { value: 'completed', label: 'Concluído' },
-    { value: 'cancelled', label: 'Cancelado' },
-    { value: 'no_show', label: 'Faltou' },
-];
 
 function toDatetimeLocal(value: string): string {
     return value.slice(0, 16);
@@ -147,14 +141,16 @@ export default function AppointmentForm({
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {STATUSES.map((item) => (
-                                                <SelectItem
-                                                    key={item.value}
-                                                    value={item.value}
-                                                >
-                                                    {item.label}
-                                                </SelectItem>
-                                            ))}
+                                            {APPOINTMENT_STATUSES.map(
+                                                (item) => (
+                                                    <SelectItem
+                                                        key={item.value}
+                                                        value={item.value}
+                                                    >
+                                                        {item.label}
+                                                    </SelectItem>
+                                                ),
+                                            )}
                                         </SelectContent>
                                     </Select>
                                     <input

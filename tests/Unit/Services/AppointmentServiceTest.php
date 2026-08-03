@@ -182,4 +182,38 @@ class AppointmentServiceTest extends TestCase
 
         $this->assertSame(1, FinancialEntry::query()->where('appointment_id', $appointment->id)->count());
     }
+
+    public function test_update_status_only_touches_the_status(): void
+    {
+        $professional = User::factory()->create();
+        $appointment = Appointment::factory()->create([
+            'professional_id' => $professional->id,
+            'status' => AppointmentStatus::Scheduled,
+            'notes' => 'Original notes',
+        ]);
+
+        app(AppointmentService::class)->updateStatus($appointment, AppointmentStatus::NoShow, $professional);
+
+        $appointment->refresh();
+        $this->assertSame(AppointmentStatus::NoShow, $appointment->status);
+        $this->assertSame('Original notes', $appointment->notes);
+    }
+
+    public function test_update_status_to_completed_generates_the_financial_entry(): void
+    {
+        $professional = User::factory()->create();
+        $patient = Patient::factory()->create(['session_price' => 150]);
+        $appointment = Appointment::factory()->create([
+            'patient_id' => $patient->id,
+            'professional_id' => $professional->id,
+            'status' => AppointmentStatus::Scheduled,
+        ]);
+
+        app(AppointmentService::class)->updateStatus($appointment, AppointmentStatus::Completed, $professional);
+
+        $entry = $appointment->fresh()->financialEntry;
+
+        $this->assertNotNull($entry);
+        $this->assertSame('150.00', $entry->amount);
+    }
 }

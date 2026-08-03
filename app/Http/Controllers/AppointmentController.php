@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AppointmentStatus;
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Http\Requests\UpdateAppointmentRequest;
+use App\Http\Requests\UpdateAppointmentStatusRequest;
 use App\Models\Appointment;
 use App\Models\Patient;
 use App\Services\AppointmentService;
@@ -64,6 +66,17 @@ class AppointmentController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Consulta excluída.')]);
 
         return to_route('appointments.index');
+    }
+
+    public function updateStatus(UpdateAppointmentStatusRequest $request, Appointment $appointment): RedirectResponse
+    {
+        $status = AppointmentStatus::from($request->validated('status'));
+
+        $this->appointments->updateStatus($appointment, $status, $request->user());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Status da consulta atualizado.')]);
+
+        return back();
     }
 
     /**
