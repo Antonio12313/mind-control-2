@@ -4,7 +4,6 @@ namespace App\Concerns;
 
 use App\Enums\AppointmentStatus;
 use App\Models\Patient;
-use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
@@ -17,7 +16,6 @@ trait AppointmentValidationRules
     {
         return [
             'patient_id' => ['required', Rule::exists(Patient::class, 'id')],
-            'professional_id' => ['required', Rule::exists(User::class, 'id')],
             'scheduled_at' => ['required', 'date'],
             'duration_minutes' => ['required', 'integer', 'min:5', 'max:480'],
             'notes' => ['nullable', 'string', 'max:2000'],

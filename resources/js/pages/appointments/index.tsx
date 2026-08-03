@@ -70,9 +70,6 @@ export default function AppointmentsIndex({
                                     Paciente
                                 </th>
                                 <th className="px-4 py-3 font-medium">
-                                    Profissional
-                                </th>
-                                <th className="px-4 py-3 font-medium">
                                     Data e hora
                                 </th>
                                 <th className="px-4 py-3 font-medium">
@@ -86,9 +83,6 @@ export default function AppointmentsIndex({
                                 <tr key={appointment.id}>
                                     <td className="px-4 py-3 font-medium">
                                         {appointment.patient?.name}
-                                    </td>
-                                    <td className="px-4 py-3 text-muted-foreground">
-                                        {appointment.professional?.name}
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
                                         {new Date(
@@ -167,7 +161,7 @@ export default function AppointmentsIndex({
                             {appointments.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={5}
+                                        colSpan={4}
                                         className="px-4 py-8 text-center text-muted-foreground"
                                     >
                                         Nenhum agendamento encontrado.

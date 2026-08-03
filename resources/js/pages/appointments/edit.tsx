@@ -8,14 +8,9 @@ import type { Appointment, Patient } from '@/types/clinic';
 type Props = {
     appointment: Appointment;
     patients: Patient[];
-    professionals: { id: number; name: string }[];
 };
 
-export default function AppointmentsEdit({
-    appointment,
-    patients,
-    professionals,
-}: Props) {
+export default function AppointmentsEdit({ appointment, patients }: Props) {
     return (
         <>
             <Head title="Editar agendamento" />
@@ -26,7 +21,6 @@ export default function AppointmentsEdit({
                 <AppointmentForm
                     appointment={appointment}
                     patients={patients}
-                    professionals={professionals}
                     form={AppointmentController.update.form(appointment.id)}
                     submitLabel="Salvar"
                 />

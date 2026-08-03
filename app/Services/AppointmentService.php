@@ -47,24 +47,31 @@ class AppointmentService
     }
 
     /**
+     * This is a single-professional tool: whoever is creating the
+     * appointment is the professional responsible for it.
+     *
      * @param  array<string, mixed>  $data
      */
-    public function create(array $data, User $creator): Appointment
+    public function create(array $data, User $professional): Appointment
     {
         $scheduledAt = Carbon::parse($data['scheduled_at']);
 
-        $this->guardAgainstConflict((int) $data['professional_id'], $scheduledAt, (int) $data['duration_minutes']);
+        $this->guardAgainstConflict($professional->id, $scheduledAt, (int) $data['duration_minutes']);
 
         $appointment = new Appointment($data);
         $appointment->scheduled_at = $scheduledAt;
         $appointment->status = AppointmentStatus::Scheduled;
-        $appointment->created_by = $creator->id;
+        $appointment->professional_id = $professional->id;
+        $appointment->created_by = $professional->id;
         $appointment->save();
 
         return $appointment;
     }
 
     /**
+     * The professional never changes after creation; only the schedule,
+     * duration, notes, and status can be updated.
+     *
      * @param  array<string, mixed>  $data
      */
     public function update(Appointment $appointment, array $data): Appointment
@@ -72,7 +79,7 @@ class AppointmentService
         $scheduledAt = Carbon::parse($data['scheduled_at']);
 
         $this->guardAgainstConflict(
-            (int) $data['professional_id'],
+            $appointment->professional_id,
             $scheduledAt,
             (int) $data['duration_minutes'],
             $appointment->id,

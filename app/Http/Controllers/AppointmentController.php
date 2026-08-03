@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Role;
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Patient;
-use App\Models\User;
 use App\Services\AppointmentService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -27,7 +26,9 @@ class AppointmentController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('appointments/create', $this->formOptions());
+        return Inertia::render('appointments/create', [
+            'patients' => $this->patientOptions(),
+        ]);
     }
 
     public function store(StoreAppointmentRequest $request): RedirectResponse
@@ -43,7 +44,7 @@ class AppointmentController extends Controller
     {
         return Inertia::render('appointments/edit', [
             'appointment' => $appointment,
-            ...$this->formOptions(),
+            'patients' => $this->patientOptions(),
         ]);
     }
 
@@ -66,13 +67,10 @@ class AppointmentController extends Controller
     }
 
     /**
-     * @return array<string, mixed>
+     * @return Collection<int, Patient>
      */
-    private function formOptions(): array
+    private function patientOptions(): Collection
     {
-        return [
-            'patients' => Patient::query()->orderBy('name')->get(['id', 'name']),
-            'professionals' => User::role(Role::Professional->value)->orderBy('name')->get(['id', 'name']),
-        ];
+        return Patient::query()->orderBy('name')->get(['id', 'name']);
     }
 }
