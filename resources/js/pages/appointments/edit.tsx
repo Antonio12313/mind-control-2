@@ -20,7 +20,7 @@ export default function AppointmentsEdit({
         <>
             <Head title="Editar agendamento" />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <Heading title="Editar agendamento" />
 
                 <AppointmentForm

@@ -9,7 +9,7 @@ export default function PatientsCreate() {
         <>
             <Head title="Novo paciente" />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <Heading
                     title="Novo paciente"
                     description="Cadastre um novo paciente da clínica"

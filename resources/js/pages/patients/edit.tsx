@@ -10,7 +10,7 @@ export default function PatientsEdit({ patient }: { patient: Patient }) {
         <>
             <Head title={`Editar ${patient.name}`} />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <Heading title="Editar paciente" description={patient.name} />
 
                 <PatientForm
