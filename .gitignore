@@ -29,3 +29,6 @@ yarn-error.log
 /.zed
 /.pnpm-store
 /.claude
+/.claude/*
+/.claude/worktrees/*
+/.claude/worktrees/clinica-setup
