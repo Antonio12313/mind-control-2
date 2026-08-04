@@ -21,6 +21,8 @@ class PatientController extends Controller
             'patients' => $this->patients->paginate($request),
             'filters' => [
                 'name' => (string) $request->input('filter.name', ''),
+                'billing_type' => $request->input('filter.billing_type'),
+                'anamnesis' => $request->input('filter.anamnesis'),
             ],
         ]);
     }

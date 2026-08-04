@@ -1,5 +1,12 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import {
+    CalendarClock,
+    CalendarPlus,
+    Mail,
+    Phone,
+    Plus,
+    Wallet,
+} from 'lucide-react';
 import { useState } from 'react';
 import PatientController from '@/actions/App/Http/Controllers/PatientController';
 import Heading from '@/components/heading';
@@ -17,6 +24,15 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { create as createAppointment } from '@/routes/appointments';
+import { index as financialEntriesIndex } from '@/routes/financial-entries';
+import {
     create,
     edit,
     index as patientsIndex,
@@ -24,12 +40,33 @@ import {
     show,
 } from '@/routes/patients';
 import { edit as editAnamnesis } from '@/routes/patients/anamnesis';
-import type { Paginated, Patient } from '@/types/clinic';
+import type { BillingType, Paginated, Patient } from '@/types/clinic';
+
+type Filters = {
+    name: string;
+    billing_type?: BillingType | null;
+    anamnesis?: 'pending' | 'filled' | null;
+};
 
 type Props = {
     patients: Paginated<Patient>;
-    filters: { name: string };
+    filters: Filters;
 };
+
+const BILLING_TYPE_LABELS: Record<BillingType, string> = {
+    private: 'Particular',
+    insurance: 'Convênio',
+};
+
+function initials(name: string): string {
+    return name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase();
+}
 
 function AnamnesisBadge({ patient }: { patient: Patient }) {
     if (patient.anamnesis_exists) {
@@ -84,17 +121,147 @@ function DeletePatientDialog({ patient }: { patient: Patient }) {
     );
 }
 
+function PatientCard({ patient }: { patient: Patient }) {
+    return (
+        <div className="flex flex-col rounded-xl border border-sidebar-border/70 bg-card p-4 dark:border-sidebar-border">
+            <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                        {initials(patient.name)}
+                    </div>
+                    <div className="min-w-0">
+                        <Link
+                            href={show(patient.id)}
+                            className="block truncate font-medium hover:underline"
+                        >
+                            {patient.name}
+                        </Link>
+                        <p className="text-xs text-muted-foreground">
+                            {patient.document ?? 'Sem documento'}
+                        </p>
+                    </div>
+                </div>
+                <Badge
+                    variant={
+                        patient.billing_type === 'insurance'
+                            ? 'secondary'
+                            : 'outline'
+                    }
+                    className="shrink-0"
+                >
+                    {BILLING_TYPE_LABELS[patient.billing_type]}
+                </Badge>
+            </div>
+
+            <div className="mt-4 space-y-1.5 text-sm">
+                {patient.phone && (
+                    <a
+                        href={`tel:${patient.phone}`}
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
+                    >
+                        <Phone className="size-3.5 shrink-0" />
+                        {patient.phone}
+                    </a>
+                )}
+                {patient.email && (
+                    <a
+                        href={`mailto:${patient.email}`}
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
+                    >
+                        <Mail className="size-3.5 shrink-0" />
+                        <span className="truncate">{patient.email}</span>
+                    </a>
+                )}
+                {!patient.phone && !patient.email && (
+                    <p className="text-muted-foreground">
+                        Sem telefone ou email cadastrado.
+                    </p>
+                )}
+                <div className="flex items-center gap-2 text-muted-foreground">
+                    <CalendarClock className="size-3.5 shrink-0" />
+                    {patient.next_appointment ? (
+                        <span>
+                            Próxima consulta:{' '}
+                            {new Date(
+                                patient.next_appointment.scheduled_at,
+                            ).toLocaleString('pt-BR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                            })}
+                        </span>
+                    ) : (
+                        <span>Sem consulta agendada</span>
+                    )}
+                </div>
+            </div>
+
+            <div className="mt-3">
+                <AnamnesisBadge patient={patient} />
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                <Button asChild size="sm" variant="secondary">
+                    <Link
+                        href={createAppointment({
+                            query: { patient_id: patient.id },
+                        })}
+                    >
+                        <CalendarPlus />
+                        Agendar
+                    </Link>
+                </Button>
+                <Button asChild size="sm" variant="ghost">
+                    <Link
+                        href={financialEntriesIndex({
+                            query: { filter: { patient_id: patient.id } },
+                        })}
+                    >
+                        <Wallet />
+                        Financeiro
+                    </Link>
+                </Button>
+                <Button asChild size="sm" variant="ghost">
+                    <Link href={edit(patient.id)}>Editar</Link>
+                </Button>
+                <div className="ml-auto">
+                    <DeletePatientDialog patient={patient} />
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export default function PatientsIndex({ patients, filters }: Props) {
     const [search, setSearch] = useState(filters.name);
+
+    function applyFilters(next: Filters) {
+        const query: Record<string, string> = {};
+
+        if (next.name) {
+            query.name = next.name;
+        }
+
+        if (next.billing_type) {
+            query.billing_type = next.billing_type;
+        }
+
+        if (next.anamnesis) {
+            query.anamnesis = next.anamnesis;
+        }
+
+        router.get(
+            patientsIndex().url,
+            { filter: query },
+            { preserveState: true, replace: true },
+        );
+    }
 
     function submitSearch(event: React.FormEvent) {
         event.preventDefault();
 
-        router.get(
-            patientsIndex().url,
-            search ? { filter: { name: search } } : {},
-            { preserveState: true, replace: true },
-        );
+        applyFilters({ ...filters, name: search });
     }
 
     return (
@@ -116,179 +283,79 @@ export default function PatientsIndex({ patients, filters }: Props) {
                     </Button>
                 </div>
 
-                <form
-                    onSubmit={submitSearch}
-                    className="flex max-w-sm items-center gap-2"
-                >
-                    <Input
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Buscar por nome..."
-                    />
-                    <Button type="submit" variant="secondary">
-                        Buscar
-                    </Button>
-                </form>
+                <div className="flex flex-wrap items-center gap-2">
+                    <form
+                        onSubmit={submitSearch}
+                        className="flex items-center gap-2"
+                    >
+                        <Input
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Buscar por nome..."
+                            className="w-56"
+                        />
+                        <Button type="submit" variant="secondary">
+                            Buscar
+                        </Button>
+                    </form>
 
-                {/* Table: sm and up. Below sm, a table can't fit this many
-                    columns without squeezing text unreadably, so mobile gets
-                    cards instead (below). */}
-                <div className="hidden overflow-hidden rounded-xl border border-sidebar-border/70 sm:block dark:border-sidebar-border">
-                    <table className="w-full text-sm">
-                        <thead className="bg-muted/50 text-left text-muted-foreground">
-                            <tr>
-                                <th className="px-4 py-3 font-medium">Nome</th>
-                                <th className="px-4 py-3 font-medium">
-                                    Documento
-                                </th>
-                                <th className="px-4 py-3 font-medium">Tipo</th>
-                                <th className="px-4 py-3 font-medium">
-                                    Telefone
-                                </th>
-                                <th className="px-4 py-3 font-medium">Email</th>
-                                <th className="px-4 py-3 font-medium">
-                                    Anamnese
-                                </th>
-                                <th className="px-4 py-3" />
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                            {patients.data.map((patient) => (
-                                <tr key={patient.id}>
-                                    <td className="px-4 py-3 font-medium">
-                                        <Link
-                                            href={show(patient.id)}
-                                            className="hover:underline"
-                                        >
-                                            {patient.name}
-                                        </Link>
-                                    </td>
-                                    <td className="px-4 py-3 text-muted-foreground">
-                                        {patient.document ?? '—'}
-                                    </td>
-                                    <td className="px-4 py-3">
-                                        <Badge
-                                            variant={
-                                                patient.billing_type ===
-                                                'insurance'
-                                                    ? 'secondary'
-                                                    : 'outline'
-                                            }
-                                        >
-                                            {patient.billing_type ===
-                                            'insurance'
-                                                ? 'Convênio'
-                                                : 'Particular'}
-                                        </Badge>
-                                    </td>
-                                    <td className="px-4 py-3 text-muted-foreground">
-                                        {patient.phone ?? '—'}
-                                    </td>
-                                    <td className="px-4 py-3 text-muted-foreground">
-                                        {patient.email ?? '—'}
-                                    </td>
-                                    <td className="px-4 py-3">
-                                        <AnamnesisBadge patient={patient} />
-                                    </td>
-                                    <td className="px-4 py-3 text-right">
-                                        <div className="flex justify-end gap-2">
-                                            <Button
-                                                asChild
-                                                variant="ghost"
-                                                size="sm"
-                                            >
-                                                <Link href={edit(patient.id)}>
-                                                    Editar
-                                                </Link>
-                                            </Button>
-
-                                            <DeletePatientDialog
-                                                patient={patient}
-                                            />
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-
-                            {patients.data.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={7}
-                                        className="px-4 py-8 text-center text-muted-foreground"
-                                    >
-                                        Nenhum paciente encontrado.
-                                    </td>
-                                </tr>
+                    <Select
+                        value={filters.billing_type ?? 'all'}
+                        onValueChange={(value) =>
+                            applyFilters({
+                                ...filters,
+                                billing_type:
+                                    value === 'all'
+                                        ? null
+                                        : (value as BillingType),
+                            })
+                        }
+                    >
+                        <SelectTrigger className="w-44">
+                            <SelectValue placeholder="Tipo de atendimento" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Todos os tipos</SelectItem>
+                            {Object.entries(BILLING_TYPE_LABELS).map(
+                                ([value, label]) => (
+                                    <SelectItem key={value} value={value}>
+                                        {label}
+                                    </SelectItem>
+                                ),
                             )}
-                        </tbody>
-                    </table>
+                        </SelectContent>
+                    </Select>
+
+                    <Select
+                        value={filters.anamnesis ?? 'all'}
+                        onValueChange={(value) =>
+                            applyFilters({
+                                ...filters,
+                                anamnesis:
+                                    value === 'all'
+                                        ? null
+                                        : (value as 'pending' | 'filled'),
+                            })
+                        }
+                    >
+                        <SelectTrigger className="w-44">
+                            <SelectValue placeholder="Anamnese" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Anamnese: todas</SelectItem>
+                            <SelectItem value="pending">Pendente</SelectItem>
+                            <SelectItem value="filled">Preenchida</SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
 
-                {/* Cards: below sm only. */}
-                <div className="space-y-3 sm:hidden">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {patients.data.map((patient) => (
-                        <div
-                            key={patient.id}
-                            className="rounded-xl border border-sidebar-border/70 bg-card p-4 dark:border-sidebar-border"
-                        >
-                            <div className="flex items-start justify-between gap-3">
-                                <Link
-                                    href={show(patient.id)}
-                                    className="font-medium hover:underline"
-                                >
-                                    {patient.name}
-                                </Link>
-                                <Badge
-                                    variant={
-                                        patient.billing_type === 'insurance'
-                                            ? 'secondary'
-                                            : 'outline'
-                                    }
-                                >
-                                    {patient.billing_type === 'insurance'
-                                        ? 'Convênio'
-                                        : 'Particular'}
-                                </Badge>
-                            </div>
-
-                            <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                                <div>
-                                    <dt className="text-muted-foreground">
-                                        Documento
-                                    </dt>
-                                    <dd>{patient.document ?? '—'}</dd>
-                                </div>
-                                <div>
-                                    <dt className="text-muted-foreground">
-                                        Telefone
-                                    </dt>
-                                    <dd>{patient.phone ?? '—'}</dd>
-                                </div>
-                                <div className="col-span-2">
-                                    <dt className="text-muted-foreground">
-                                        Email
-                                    </dt>
-                                    <dd className="truncate">
-                                        {patient.email ?? '—'}
-                                    </dd>
-                                </div>
-                            </dl>
-
-                            <div className="mt-3">
-                                <AnamnesisBadge patient={patient} />
-                            </div>
-
-                            <div className="mt-4 flex justify-end gap-2 border-t border-border pt-3">
-                                <Button asChild variant="ghost" size="sm">
-                                    <Link href={edit(patient.id)}>Editar</Link>
-                                </Button>
-                                <DeletePatientDialog patient={patient} />
-                            </div>
-                        </div>
+                        <PatientCard key={patient.id} patient={patient} />
                     ))}
 
                     {patients.data.length === 0 && (
-                        <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                        <p className="col-span-full px-4 py-8 text-center text-sm text-muted-foreground">
                             Nenhum paciente encontrado.
                         </p>
                     )}

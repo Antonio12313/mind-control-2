@@ -114,6 +114,17 @@ class FinancialEntryService
     }
 
     /**
+     * Removes the appointment's auto-generated income entry, if any —
+     * mirrors createForCompletedAppointment so moving an appointment away
+     * from "completed" retracts the entry it produced instead of leaving
+     * it orphaned.
+     */
+    public function deleteForAppointment(Appointment $appointment): void
+    {
+        $appointment->financialEntry()->delete();
+    }
+
+    /**
      * Realized cash flow for the month: paid income minus paid expenses.
      * Doesn't include pending entries — those aren't money in hand yet.
      */

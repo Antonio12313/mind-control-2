@@ -28,6 +28,7 @@ function toDatetimeLocal(value: string): string {
 type Props = {
     appointment?: Appointment;
     patients: Patient[];
+    defaultPatientId?: number | null;
     form: RouteFormDefinition<'post' | 'put' | 'patch'>;
     submitLabel: string;
 };
@@ -35,11 +36,14 @@ type Props = {
 export default function AppointmentForm({
     appointment,
     patients,
+    defaultPatientId,
     form,
     submitLabel,
 }: Props) {
     const [patientId, setPatientId] = useState(
-        appointment ? String(appointment.patient_id) : '',
+        appointment
+            ? String(appointment.patient_id)
+            : (defaultPatientId?.toString() ?? ''),
     );
     const [status, setStatus] = useState<AppointmentStatus>(
         appointment?.status ?? 'scheduled',

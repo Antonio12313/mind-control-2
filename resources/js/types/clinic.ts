@@ -13,6 +13,7 @@ export type Patient = {
     insurance_name: string | null;
     session_price: string | null;
     anamnesis_exists?: boolean;
+    next_appointment?: Appointment | null;
     created_at: string;
     updated_at: string;
 };
