@@ -15,7 +15,10 @@ trait SessionCheckinValidationRules
     protected function sessionCheckinRules(): array
     {
         return [
-            'appointment_id' => ['nullable', Rule::exists(Appointment::class, 'id')],
+            'appointment_id' => [
+                'nullable',
+                Rule::exists(Appointment::class, 'id')->where('professional_id', auth()->id()),
+            ],
             'checkin_date' => ['required', 'date'],
             'mood' => ['required', Rule::enum(SessionMoodTag::class)],
             'arrival_mood' => ['required', Rule::enum(SessionMoodTag::class)],

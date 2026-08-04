@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SessionMoodTag;
+use App\Models\Concerns\ScopedToCurrentUser;
 use Database\Factories\SessionCheckinFactory;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -30,6 +31,8 @@ class SessionCheckin extends Model
 {
     /** @use HasFactory<SessionCheckinFactory> */
     use HasFactory;
+
+    use ScopedToCurrentUser;
 
     /**
      * @return array<string, string>

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\EducationLevel;
 use App\Enums\MaritalStatus;
 use App\Enums\RaceColor;
+use App\Models\Concerns\ScopedToCurrentUser;
 use Database\Factories\AnamnesisFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -55,6 +56,8 @@ class Anamnesis extends Model
 {
     /** @use HasFactory<AnamnesisFactory> */
     use HasFactory;
+
+    use ScopedToCurrentUser;
 
     /**
      * @return array<string, string>

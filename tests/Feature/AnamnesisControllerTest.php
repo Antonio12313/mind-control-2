@@ -22,9 +22,10 @@ class AnamnesisControllerTest extends TestCase
 
     public function test_the_edit_page_renders_for_a_patient_without_an_anamnesis_yet(): void
     {
-        $this->actingAs(User::factory()->create());
+        $user = User::factory()->create();
+        $this->actingAs($user);
 
-        $patient = Patient::factory()->create();
+        $patient = Patient::factory()->create(['created_by' => $user->id]);
 
         $response = $this->get(route('patients.anamnesis.edit', $patient));
 
@@ -33,9 +34,10 @@ class AnamnesisControllerTest extends TestCase
 
     public function test_age_is_required_to_save_an_anamnesis(): void
     {
-        $this->actingAs(User::factory()->create());
+        $user = User::factory()->create();
+        $this->actingAs($user);
 
-        $patient = Patient::factory()->create();
+        $patient = Patient::factory()->create(['created_by' => $user->id]);
 
         $response = $this->put(route('patients.anamnesis.update', $patient), []);
 
@@ -44,9 +46,10 @@ class AnamnesisControllerTest extends TestCase
 
     public function test_an_anamnesis_can_be_created_and_then_updated(): void
     {
-        $this->actingAs(User::factory()->create());
+        $user = User::factory()->create();
+        $this->actingAs($user);
 
-        $patient = Patient::factory()->create();
+        $patient = Patient::factory()->create(['created_by' => $user->id]);
 
         $this->put(route('patients.anamnesis.update', $patient), [
             'age' => 28,
@@ -72,11 +75,23 @@ class AnamnesisControllerTest extends TestCase
         ]);
     }
 
-    public function test_family_composition_members_require_a_name(): void
+    public function test_a_user_cannot_view_or_edit_another_users_patient_anamnesis(): void
     {
         $this->actingAs(User::factory()->create());
 
         $patient = Patient::factory()->create();
+
+        $this->get(route('patients.anamnesis.edit', $patient))->assertNotFound();
+        $this->put(route('patients.anamnesis.update', $patient), ['age' => 30])->assertNotFound();
+        $this->assertDatabaseCount('anamneses', 0);
+    }
+
+    public function test_family_composition_members_require_a_name(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $patient = Patient::factory()->create(['created_by' => $user->id]);
 
         $response = $this->put(route('patients.anamnesis.update', $patient), [
             'age' => 30,
