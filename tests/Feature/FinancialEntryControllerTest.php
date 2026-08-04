@@ -30,6 +30,54 @@ class FinancialEntryControllerTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_a_user_only_sees_their_own_entries_in_the_index(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        $mine = FinancialEntry::factory()->create(['created_by' => $user->id]);
+        FinancialEntry::factory()->create(['created_by' => $other->id]);
+
+        $this->actingAs($user);
+
+        $response = $this->get(route('financial-entries.index'));
+
+        $response->assertInertia(fn (Assert $page) => $page
+            ->has('entries.data', 1)
+            ->where('entries.data.0.id', $mine->id)
+        );
+    }
+
+    public function test_a_user_cannot_update_another_users_entry(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $entry = FinancialEntry::factory()->create(['status' => 'pending', 'paid_at' => null]);
+
+        $response = $this->put(route('financial-entries.update', $entry), [
+            'type' => $entry->type->value,
+            'category' => $entry->category->value,
+            'description' => $entry->description,
+            'amount' => $entry->amount,
+            'status' => 'paid',
+            'paid_at' => '2026-08-05',
+        ]);
+
+        $response->assertNotFound();
+        $this->assertDatabaseHas('financial_entries', ['id' => $entry->id, 'status' => 'pending']);
+    }
+
+    public function test_a_user_cannot_delete_another_users_entry(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $entry = FinancialEntry::factory()->create();
+
+        $this->delete(route('financial-entries.destroy', $entry))->assertNotFound();
+
+        $this->assertDatabaseHas('financial_entries', ['id' => $entry->id]);
+    }
+
     public function test_an_expense_entry_can_be_created(): void
     {
         $this->actingAs(User::factory()->create());
@@ -71,9 +119,14 @@ class FinancialEntryControllerTest extends TestCase
 
     public function test_an_entry_can_be_updated(): void
     {
-        $this->actingAs(User::factory()->create());
+        $user = User::factory()->create();
+        $this->actingAs($user);
 
-        $entry = FinancialEntry::factory()->create(['status' => 'pending', 'paid_at' => null]);
+        $entry = FinancialEntry::factory()->create([
+            'status' => 'pending',
+            'paid_at' => null,
+            'created_by' => $user->id,
+        ]);
 
         $response = $this->put(route('financial-entries.update', $entry), [
             'type' => $entry->type->value,
@@ -94,9 +147,10 @@ class FinancialEntryControllerTest extends TestCase
 
     public function test_an_entry_can_be_deleted(): void
     {
-        $this->actingAs(User::factory()->create());
+        $user = User::factory()->create();
+        $this->actingAs($user);
 
-        $entry = FinancialEntry::factory()->create();
+        $entry = FinancialEntry::factory()->create(['created_by' => $user->id]);
 
         $response = $this->delete(route('financial-entries.destroy', $entry));
 
@@ -107,10 +161,11 @@ class FinancialEntryControllerTest extends TestCase
 
     public function test_entries_can_be_filtered_by_category(): void
     {
-        $this->actingAs(User::factory()->create());
+        $user = User::factory()->create();
+        $this->actingAs($user);
 
-        FinancialEntry::factory()->create(['category' => 'rent', 'description' => 'Aluguel']);
-        FinancialEntry::factory()->create(['category' => 'materials', 'description' => 'Materiais']);
+        FinancialEntry::factory()->create(['category' => 'rent', 'description' => 'Aluguel', 'created_by' => $user->id]);
+        FinancialEntry::factory()->create(['category' => 'materials', 'description' => 'Materiais', 'created_by' => $user->id]);
 
         $response = $this->get(route('financial-entries.index', ['filter' => ['category' => 'rent']]));
 

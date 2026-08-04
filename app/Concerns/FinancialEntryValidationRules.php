@@ -26,7 +26,10 @@ trait FinancialEntryValidationRules
             'status' => ['required', Rule::enum(FinancialEntryStatus::class)],
             'due_date' => ['nullable', 'date'],
             'paid_at' => ['nullable', 'date', 'required_if:status,'.FinancialEntryStatus::Paid->value],
-            'patient_id' => ['nullable', Rule::exists(Patient::class, 'id')],
+            'patient_id' => [
+                'nullable',
+                Rule::exists(Patient::class, 'id')->where('created_by', auth()->id()),
+            ],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }

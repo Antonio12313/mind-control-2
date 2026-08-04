@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AppointmentStatus;
+use App\Models\Concerns\ScopedToCurrentUser;
 use Carbon\CarbonInterface;
 use Database\Factories\AppointmentFactory;
 use DateTimeInterface;
@@ -31,6 +32,8 @@ class Appointment extends Model
     /** @use HasFactory<AppointmentFactory> */
     use HasFactory;
 
+    use ScopedToCurrentUser;
+
     /**
      * @return array<string, string>
      */
@@ -40,6 +43,18 @@ class Appointment extends Model
             'scheduled_at' => 'datetime',
             'status' => AppointmentStatus::class,
         ];
+    }
+
+    /**
+     * The professional responsible for the appointment is its owner —
+     * not necessarily whoever happened to create it (see
+     * ScopedToCurrentUser); this is a single-professional-per-appointment
+     * tool, so the two are always the same in practice, but this is the
+     * semantically correct column to scope by.
+     */
+    public function ownerColumn(): string
+    {
+        return 'professional_id';
     }
 
     /**

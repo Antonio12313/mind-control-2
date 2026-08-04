@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\BillingType;
+use App\Models\Concerns\ScopedToCurrentUser;
 use Database\Factories\PatientFactory;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -35,6 +36,8 @@ class Patient extends Model
 {
     /** @use HasFactory<PatientFactory> */
     use HasFactory;
+
+    use ScopedToCurrentUser;
 
     /**
      * @return array<string, string>

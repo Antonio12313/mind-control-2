@@ -15,7 +15,10 @@ trait AppointmentValidationRules
     protected function appointmentRules(): array
     {
         return [
-            'patient_id' => ['required', Rule::exists(Patient::class, 'id')],
+            'patient_id' => [
+                'required',
+                Rule::exists(Patient::class, 'id')->where('created_by', auth()->id()),
+            ],
             'scheduled_at' => ['required', 'date'],
             'duration_minutes' => ['required', 'integer', 'min:5', 'max:480'],
             'notes' => ['nullable', 'string', 'max:2000'],

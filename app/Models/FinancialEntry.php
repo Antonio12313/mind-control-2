@@ -6,6 +6,7 @@ use App\Enums\FinancialCategory;
 use App\Enums\FinancialEntryStatus;
 use App\Enums\FinancialEntryType;
 use App\Enums\PaymentMethod;
+use App\Models\Concerns\ScopedToCurrentUser;
 use Database\Factories\FinancialEntryFactory;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -36,6 +37,8 @@ class FinancialEntry extends Model
 {
     /** @use HasFactory<FinancialEntryFactory> */
     use HasFactory;
+
+    use ScopedToCurrentUser;
 
     /**
      * @return array<string, string>
