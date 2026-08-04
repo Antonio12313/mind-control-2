@@ -23,6 +23,7 @@ class PatientService
             )
             ->allowedSorts('name', 'created_at')
             ->defaultSort('name')
+            ->withExists('anamnesis')
             ->paginate(15)
             ->withQueryString();
     }

@@ -32,6 +32,8 @@ class PatientController extends Controller
 
     public function show(Patient $patient): Response
     {
+        $patient->loadExists('anamnesis');
+
         return Inertia::render('patients/show', [
             'patient' => $patient,
         ]);

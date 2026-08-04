@@ -21,6 +21,48 @@ import {
 } from '@/routes/appointments';
 import type { Appointment, Paginated } from '@/types/clinic';
 
+function DeleteAppointmentDialog({
+    appointment,
+}: {
+    appointment: Appointment;
+}) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:text-destructive"
+                >
+                    Excluir
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogTitle>Excluir agendamento?</DialogTitle>
+                <DialogDescription>
+                    Esta ação não pode ser desfeita.
+                </DialogDescription>
+                <DialogFooter className="gap-2">
+                    <DialogClose asChild>
+                        <Button variant="secondary">Cancelar</Button>
+                    </DialogClose>
+                    <Button
+                        variant="destructive"
+                        onClick={() =>
+                            router.delete(
+                                AppointmentController.destroy(appointment.id)
+                                    .url,
+                            )
+                        }
+                    >
+                        Excluir
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 export default function AppointmentsIndex({
     appointments,
 }: {
@@ -31,7 +73,7 @@ export default function AppointmentsIndex({
             <Head title="Agendamentos" />
 
             <div className="space-y-6 p-4">
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <Heading
                         title="Agendamentos"
                         description="Consultas agendadas na clínica"
@@ -45,7 +87,12 @@ export default function AppointmentsIndex({
                     </Button>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                <p className="text-sm text-muted-foreground sm:hidden">
+                    Toque no status para alterá-lo.
+                </p>
+
+                {/* Table: sm and up. Cards below sm (see below). */}
+                <div className="hidden overflow-hidden rounded-xl border border-sidebar-border/70 sm:block dark:border-sidebar-border">
                     <table className="w-full text-sm">
                         <thead className="bg-muted/50 text-left text-muted-foreground">
                             <tr>
@@ -92,45 +139,9 @@ export default function AppointmentsIndex({
                                                 </Link>
                                             </Button>
 
-                                            <Dialog>
-                                                <DialogTrigger asChild>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="text-destructive hover:text-destructive"
-                                                    >
-                                                        Excluir
-                                                    </Button>
-                                                </DialogTrigger>
-                                                <DialogContent>
-                                                    <DialogTitle>
-                                                        Excluir agendamento?
-                                                    </DialogTitle>
-                                                    <DialogDescription>
-                                                        Esta ação não pode ser
-                                                        desfeita.
-                                                    </DialogDescription>
-                                                    <DialogFooter className="gap-2">
-                                                        <DialogClose asChild>
-                                                            <Button variant="secondary">
-                                                                Cancelar
-                                                            </Button>
-                                                        </DialogClose>
-                                                        <Button
-                                                            variant="destructive"
-                                                            onClick={() =>
-                                                                router.delete(
-                                                                    AppointmentController.destroy(
-                                                                        appointment.id,
-                                                                    ).url,
-                                                                )
-                                                            }
-                                                        >
-                                                            Excluir
-                                                        </Button>
-                                                    </DialogFooter>
-                                                </DialogContent>
-                                            </Dialog>
+                                            <DeleteAppointmentDialog
+                                                appointment={appointment}
+                                            />
                                         </div>
                                     </td>
                                 </tr>
@@ -148,6 +159,50 @@ export default function AppointmentsIndex({
                             )}
                         </tbody>
                     </table>
+                </div>
+
+                {/* Cards: below sm only. */}
+                <div className="space-y-3 sm:hidden">
+                    {appointments.data.map((appointment) => (
+                        <div
+                            key={appointment.id}
+                            className="rounded-xl border border-sidebar-border/70 bg-card p-4 dark:border-sidebar-border"
+                        >
+                            <div className="flex items-start justify-between gap-3">
+                                <div>
+                                    <p className="font-medium">
+                                        {appointment.patient?.name}
+                                    </p>
+                                    <p className="text-sm text-muted-foreground">
+                                        {new Date(
+                                            appointment.scheduled_at,
+                                        ).toLocaleString('pt-BR')}
+                                    </p>
+                                </div>
+                                <AppointmentStatusMenu
+                                    appointmentId={appointment.id}
+                                    status={appointment.status}
+                                />
+                            </div>
+
+                            <div className="mt-4 flex justify-end gap-2 border-t border-border pt-3">
+                                <Button asChild variant="ghost" size="sm">
+                                    <Link href={edit(appointment.id)}>
+                                        Editar
+                                    </Link>
+                                </Button>
+                                <DeleteAppointmentDialog
+                                    appointment={appointment}
+                                />
+                            </div>
+                        </div>
+                    ))}
+
+                    {appointments.data.length === 0 && (
+                        <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                            Nenhum agendamento encontrado.
+                        </p>
+                    )}
                 </div>
 
                 <Pagination paginator={appointments} />
