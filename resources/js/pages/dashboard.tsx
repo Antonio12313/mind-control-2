@@ -15,6 +15,113 @@ type Props = {
     todayAppointments: Appointment[];
 };
 
+function initials(name: string): string {
+    return name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase();
+}
+
+function formatTime(iso: string): string {
+    return new Date(iso).toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+
+function TodayAgenda({ appointments }: { appointments: Appointment[] }) {
+    const total = appointments.length;
+    const completed = appointments.filter(
+        (appointment) => appointment.status === 'completed',
+    ).length;
+    const now = new Date();
+    const next = appointments.find(
+        (appointment) =>
+            appointment.status === 'scheduled' &&
+            new Date(appointment.scheduled_at) >= now,
+    );
+    const rest = appointments.filter(
+        (appointment) => appointment.id !== next?.id,
+    );
+
+    return (
+        <div className="rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sidebar-border/70 px-4 py-3 dark:border-sidebar-border">
+                <h2 className="font-medium">Agenda de hoje</h2>
+                {total > 0 && (
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">
+                            {completed} de {total} concluídas
+                        </span>
+                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
+                            <div
+                                className="h-full rounded-full bg-primary transition-all"
+                                style={{
+                                    width: `${(completed / total) * 100}%`,
+                                }}
+                            />
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {next && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sidebar-border/70 bg-primary/5 px-4 py-3 dark:border-sidebar-border">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                            {initials(next.patient?.name ?? '?')}
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-xs font-medium text-primary">
+                                Próximo atendimento ·{' '}
+                                {formatTime(next.scheduled_at)}
+                            </p>
+                            <p className="truncate font-medium">
+                                {next.patient?.name}
+                            </p>
+                        </div>
+                    </div>
+                    <AppointmentStatusMenu
+                        appointmentId={next.id}
+                        status={next.status}
+                    />
+                </div>
+            )}
+
+            <ul className="divide-y divide-border">
+                {rest.map((appointment) => (
+                    <li
+                        key={appointment.id}
+                        className="flex items-center justify-between gap-3 px-4 py-2.5"
+                    >
+                        <div className="flex min-w-0 items-center gap-3">
+                            <span className="w-12 shrink-0 text-sm text-muted-foreground tabular-nums">
+                                {formatTime(appointment.scheduled_at)}
+                            </span>
+                            <span className="truncate text-sm font-medium">
+                                {appointment.patient?.name}
+                            </span>
+                        </div>
+                        <AppointmentStatusMenu
+                            appointmentId={appointment.id}
+                            status={appointment.status}
+                        />
+                    </li>
+                ))}
+
+                {appointments.length === 0 && (
+                    <li className="px-4 py-8 text-center text-sm text-muted-foreground">
+                        Nenhum agendamento para hoje.
+                    </li>
+                )}
+            </ul>
+        </div>
+    );
+}
+
 export default function Dashboard({ stats, todayAppointments }: Props) {
     return (
         <>
@@ -64,44 +171,7 @@ export default function Dashboard({ stats, todayAppointments }: Props) {
                     </div>
                 </div>
 
-                <div className="flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                    <div className="border-b border-sidebar-border/70 px-4 py-3 dark:border-sidebar-border">
-                        <h2 className="font-medium">Agenda de hoje</h2>
-                    </div>
-
-                    <ul className="divide-y divide-border">
-                        {todayAppointments.map((appointment) => (
-                            <li
-                                key={appointment.id}
-                                className="flex items-center justify-between gap-4 px-4 py-3"
-                            >
-                                <div>
-                                    <p className="font-medium">
-                                        {appointment.patient?.name}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground">
-                                        {new Date(
-                                            appointment.scheduled_at,
-                                        ).toLocaleTimeString('pt-BR', {
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                        })}
-                                    </p>
-                                </div>
-                                <AppointmentStatusMenu
-                                    appointmentId={appointment.id}
-                                    status={appointment.status}
-                                />
-                            </li>
-                        ))}
-
-                        {todayAppointments.length === 0 && (
-                            <li className="px-4 py-8 text-center text-sm text-muted-foreground">
-                                Nenhum agendamento para hoje.
-                            </li>
-                        )}
-                    </ul>
-                </div>
+                <TodayAgenda appointments={todayAppointments} />
             </div>
         </>
     );
