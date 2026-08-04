@@ -20,9 +20,18 @@ class PatientService
             ->allowedFilters(
                 AllowedFilter::partial('name'),
                 AllowedFilter::partial('document'),
+                AllowedFilter::exact('billing_type'),
+                AllowedFilter::callback('anamnesis', function ($query, $value) {
+                    match ($value) {
+                        'pending' => $query->doesntHave('anamnesis'),
+                        'filled' => $query->has('anamnesis'),
+                        default => $query,
+                    };
+                }),
             )
             ->allowedSorts('name', 'created_at')
             ->defaultSort('name')
+            ->with('nextAppointment')
             ->withExists('anamnesis')
             ->paginate(15)
             ->withQueryString();

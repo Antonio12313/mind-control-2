@@ -7,9 +7,13 @@ import type { Patient } from '@/types/clinic';
 
 type Props = {
     patients: Patient[];
+    selectedPatientId: number | null;
 };
 
-export default function AppointmentsCreate({ patients }: Props) {
+export default function AppointmentsCreate({
+    patients,
+    selectedPatientId,
+}: Props) {
     return (
         <>
             <Head title="Novo agendamento" />
@@ -22,6 +26,7 @@ export default function AppointmentsCreate({ patients }: Props) {
 
                 <AppointmentForm
                     patients={patients}
+                    defaultPatientId={selectedPatientId}
                     form={AppointmentController.store.form()}
                     submitLabel="Agendar"
                 />

@@ -9,7 +9,9 @@ use App\Models\FinancialEntry;
 use App\Models\Patient;
 use App\Models\User;
 use App\Services\AppointmentService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -215,5 +217,71 @@ class AppointmentServiceTest extends TestCase
 
         $this->assertNotNull($entry);
         $this->assertSame('150.00', $entry->amount);
+    }
+
+    public function test_moving_a_completed_appointment_back_to_scheduled_removes_its_financial_entry(): void
+    {
+        $professional = User::factory()->create();
+        $patient = Patient::factory()->create(['session_price' => 150]);
+        $appointment = Appointment::factory()->create([
+            'patient_id' => $patient->id,
+            'professional_id' => $professional->id,
+            'status' => AppointmentStatus::Scheduled,
+        ]);
+
+        app(AppointmentService::class)->updateStatus($appointment, AppointmentStatus::Completed, $professional);
+        $this->assertNotNull($appointment->fresh()->financialEntry);
+
+        app(AppointmentService::class)->updateStatus($appointment, AppointmentStatus::Scheduled, $professional);
+
+        $this->assertNull($appointment->fresh()->financialEntry);
+    }
+
+    public function test_completing_an_appointment_again_after_uncompleting_it_recreates_the_financial_entry(): void
+    {
+        $professional = User::factory()->create();
+        $patient = Patient::factory()->create(['session_price' => 150]);
+        $appointment = Appointment::factory()->create([
+            'patient_id' => $patient->id,
+            'professional_id' => $professional->id,
+            'status' => AppointmentStatus::Scheduled,
+        ]);
+
+        app(AppointmentService::class)->updateStatus($appointment, AppointmentStatus::Completed, $professional);
+        app(AppointmentService::class)->updateStatus($appointment, AppointmentStatus::Cancelled, $professional);
+        app(AppointmentService::class)->updateStatus($appointment, AppointmentStatus::Completed, $professional);
+
+        $this->assertSame(1, FinancialEntry::query()->where('appointment_id', $appointment->id)->count());
+    }
+
+    public function test_paginate_filters_by_period(): void
+    {
+        Appointment::factory()->create(['scheduled_at' => Carbon::now()->subDays(3)]);
+        $upcoming = Appointment::factory()->create(['scheduled_at' => Carbon::now()->addDays(3)]);
+
+        $result = $this->paginateWithFilters(['period' => 'upcoming']);
+
+        $this->assertSame([$upcoming->id], collect($result->items())->pluck('id')->all());
+    }
+
+    public function test_paginate_filters_by_status(): void
+    {
+        Appointment::factory()->create(['status' => AppointmentStatus::Scheduled]);
+        $completed = Appointment::factory()->create(['status' => AppointmentStatus::Completed]);
+
+        $result = $this->paginateWithFilters(['status' => 'completed']);
+
+        $this->assertSame([$completed->id], collect($result->items())->pluck('id')->all());
+    }
+
+    /**
+     * @param  array<string, string>  $filters
+     */
+    private function paginateWithFilters(array $filters): LengthAwarePaginator
+    {
+        $request = Request::create('/appointments', 'GET', ['filter' => $filters]);
+        $this->app->instance('request', $request);
+
+        return app(AppointmentService::class)->paginate($request);
     }
 }

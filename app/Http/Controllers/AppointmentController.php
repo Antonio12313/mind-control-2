@@ -23,13 +23,18 @@ class AppointmentController extends Controller
     {
         return Inertia::render('appointments/index', [
             'appointments' => $this->appointments->paginate($request),
+            'filters' => [
+                'status' => $request->input('filter.status'),
+                'period' => $request->input('filter.period'),
+            ],
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return Inertia::render('appointments/create', [
             'patients' => $this->patientOptions(),
+            'selectedPatientId' => $request->integer('patient_id') ?: null,
         ]);
     }
 

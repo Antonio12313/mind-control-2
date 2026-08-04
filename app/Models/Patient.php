@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AppointmentStatus;
 use App\Enums\BillingType;
 use Database\Factories\PatientFactory;
 use DateTimeInterface;
@@ -85,6 +86,24 @@ class Patient extends Model
     public function sessionCheckins(): HasMany
     {
         return $this->hasMany(SessionCheckin::class);
+    }
+
+    /**
+     * The soonest upcoming, non-cancelled appointment — surfaced on the
+     * patients list so a receptionist can see "when are they coming back"
+     * without opening the ficha.
+     *
+     * @return HasOne<Appointment, $this>
+     */
+    public function nextAppointment(): HasOne
+    {
+        return $this->hasOne(Appointment::class)->ofMany(
+            ['scheduled_at' => 'min'],
+            function ($query) {
+                $query->where('scheduled_at', '>=', Carbon::now())
+                    ->where('status', AppointmentStatus::Scheduled);
+            },
+        );
     }
 
     /**

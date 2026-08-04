@@ -27,6 +27,14 @@ class AppointmentService
                 AllowedFilter::exact('patient_id'),
                 AllowedFilter::exact('professional_id'),
                 AllowedFilter::exact('status'),
+                AllowedFilter::callback('period', function ($query, $value) {
+                    match ($value) {
+                        'today' => $query->whereBetween('scheduled_at', [today(), today()->endOfDay()]),
+                        'upcoming' => $query->where('scheduled_at', '>=', Carbon::now()),
+                        'past' => $query->where('scheduled_at', '<', Carbon::now()),
+                        default => $query,
+                    };
+                }),
             )
             ->allowedSorts('scheduled_at')
             ->defaultSort('scheduled_at')
@@ -74,10 +82,10 @@ class AppointmentService
      * The professional never changes after creation; only the schedule,
      * duration, notes, and status can be updated.
      *
-     * Marking an appointment completed generates its income entry in the
-     * financial module (see FinancialEntryService::createForCompletedAppointment);
-     * this is idempotent, so re-saving an already-completed appointment
-     * won't create a duplicate.
+     * Completed status is kept in sync with its financial entry (see
+     * syncFinancialEntryForStatus): marking completed generates the income
+     * entry (idempotent — re-saving an already-completed appointment won't
+     * duplicate it), and moving away from completed removes it again.
      *
      * @param  array<string, mixed>  $data
      */
@@ -97,7 +105,7 @@ class AppointmentService
             'scheduled_at' => $scheduledAt,
         ]);
 
-        $this->generateFinancialEntryIfCompleted($appointment, $actor);
+        $this->syncFinancialEntryForStatus($appointment, $actor);
 
         return $appointment;
     }
@@ -110,7 +118,7 @@ class AppointmentService
     {
         $appointment->update(['status' => $status]);
 
-        $this->generateFinancialEntryIfCompleted($appointment, $actor);
+        $this->syncFinancialEntryForStatus($appointment, $actor);
 
         return $appointment;
     }
@@ -153,10 +161,14 @@ class AppointmentService
         }
     }
 
-    private function generateFinancialEntryIfCompleted(Appointment $appointment, User $actor): void
+    private function syncFinancialEntryForStatus(Appointment $appointment, User $actor): void
     {
         if ($appointment->status === AppointmentStatus::Completed) {
             $this->financialEntries->createForCompletedAppointment($appointment, $actor);
+
+            return;
         }
+
+        $this->financialEntries->deleteForAppointment($appointment);
     }
 }
