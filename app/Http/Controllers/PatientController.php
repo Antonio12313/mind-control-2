@@ -30,6 +30,27 @@ class PatientController extends Controller
         return Inertia::render('patients/create');
     }
 
+    public function show(Patient $patient): Response
+    {
+        return Inertia::render('patients/show', [
+            'patient' => $patient,
+        ]);
+    }
+
+    public function prontuario(Patient $patient): Response
+    {
+        $patient->load([
+            'anamnesis',
+            'sessionCheckins' => fn ($query) => $query->latest('checkin_date')->latest('id'),
+        ]);
+
+        return Inertia::render('patients/prontuario', [
+            'patient' => $patient,
+            'anamnesis' => $patient->anamnesis,
+            'checkins' => $patient->sessionCheckins,
+        ]);
+    }
+
     public function store(StorePatientRequest $request): RedirectResponse
     {
         $this->patients->create($request->validated(), $request->user());

@@ -7,6 +7,7 @@ use App\Enums\FinancialEntryStatus;
 use App\Enums\FinancialEntryType;
 use App\Enums\PaymentMethod;
 use Database\Factories\FinancialEntryFactory;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -74,5 +75,15 @@ class FinancialEntry extends Model
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * due_date/paid_at are dates, not instants — serialize as a plain
+     * "Y-m-d" so the frontend's <input type="date"> can bind them
+     * directly, instead of the default ISO instant (with a time and "Z").
+     */
+    protected function serializeDate(DateTimeInterface $date): string
+    {
+        return $date->format('Y-m-d');
     }
 }

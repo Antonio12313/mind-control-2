@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Enums\BillingType;
 use Database\Factories\PatientFactory;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -67,5 +69,32 @@ class Patient extends Model
     public function financialEntries(): HasMany
     {
         return $this->hasMany(FinancialEntry::class);
+    }
+
+    /**
+     * @return HasOne<Anamnesis, $this>
+     */
+    public function anamnesis(): HasOne
+    {
+        return $this->hasOne(Anamnesis::class);
+    }
+
+    /**
+     * @return HasMany<SessionCheckin, $this>
+     */
+    public function sessionCheckins(): HasMany
+    {
+        return $this->hasMany(SessionCheckin::class);
+    }
+
+    /**
+     * birth_date is a date, not an instant — serialize as a plain "Y-m-d"
+     * so the frontend's <input type="date"> can bind it directly, instead
+     * of the default ISO instant (with a time and "Z") that field can't
+     * parse as a date-only value.
+     */
+    protected function serializeDate(DateTimeInterface $date): string
+    {
+        return $date->format('Y-m-d');
     }
 }

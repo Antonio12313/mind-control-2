@@ -91,4 +91,26 @@ class PatientControllerTest extends TestCase
 
         $this->assertDatabaseMissing('patients', ['id' => $patient->id]);
     }
+
+    public function test_the_ficha_show_page_renders(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $patient = Patient::factory()->create();
+
+        $response = $this->get(route('patients.show', $patient));
+
+        $response->assertOk();
+    }
+
+    public function test_the_prontuario_tab_renders_with_no_anamnesis_or_checkins_yet(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $patient = Patient::factory()->create();
+
+        $response = $this->get(route('patients.prontuario', $patient));
+
+        $response->assertOk();
+    }
 }
