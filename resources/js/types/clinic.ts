@@ -12,6 +12,7 @@ export type Patient = {
     billing_type: BillingType;
     insurance_name: string | null;
     session_price: string | null;
+    anamnesis_exists?: boolean;
     created_at: string;
     updated_at: string;
 };

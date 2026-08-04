@@ -123,7 +123,7 @@ export default function FinancialEntriesIndex({
             <Head title="Financeiro" />
 
             <div className="space-y-6 p-4">
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <Heading
                         title="Financeiro"
                         description="Receitas e despesas do consultório"
@@ -269,8 +269,8 @@ export default function FinancialEntriesIndex({
                     </Select>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                    <table className="w-full text-sm">
+                <div className="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                    <table className="w-full min-w-[720px] text-sm">
                         <thead className="bg-muted/50 text-left text-muted-foreground">
                             <tr>
                                 <th className="px-4 py-3 font-medium">
@@ -292,7 +292,7 @@ export default function FinancialEntriesIndex({
                         <tbody className="divide-y divide-border">
                             {entries.data.map((entry) => (
                                 <tr key={entry.id}>
-                                    <td className="px-4 py-3 font-medium">
+                                    <td className="px-4 py-3 font-medium whitespace-nowrap">
                                         {entry.description}
                                         {entry.patient && (
                                             <span className="block text-xs font-normal text-muted-foreground">
@@ -300,10 +300,10 @@ export default function FinancialEntriesIndex({
                                             </span>
                                         )}
                                     </td>
-                                    <td className="px-4 py-3 text-muted-foreground">
+                                    <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                         {CATEGORY_LABELS[entry.category]}
                                     </td>
-                                    <td className="px-4 py-3 text-muted-foreground">
+                                    <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                         {entry.due_date
                                             ? new Date(
                                                   `${entry.due_date}T00:00:00`,
@@ -313,14 +313,14 @@ export default function FinancialEntriesIndex({
                                     <td
                                         className={
                                             entry.type === 'expense'
-                                                ? 'px-4 py-3 text-destructive'
-                                                : 'px-4 py-3 text-foreground'
+                                                ? 'px-4 py-3 whitespace-nowrap text-destructive'
+                                                : 'px-4 py-3 whitespace-nowrap text-foreground'
                                         }
                                     >
                                         {entry.type === 'expense' ? '-' : '+'}{' '}
                                         {formatCurrency(entry.amount)}
                                     </td>
-                                    <td className="px-4 py-3">
+                                    <td className="px-4 py-3 whitespace-nowrap">
                                         <Badge
                                             variant={
                                                 STATUS_VARIANTS[entry.status]

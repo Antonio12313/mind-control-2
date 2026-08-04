@@ -27,7 +27,11 @@ export default function PatientsProntuario({
             <Head title={`Prontuário — ${patient.name}`} />
 
             <div className="space-y-6 p-4">
-                <PatientFichaNav patient={patient} active="prontuario" />
+                <PatientFichaNav
+                    patient={patient}
+                    active="prontuario"
+                    hasAnamnesis={anamnesis !== null}
+                />
 
                 <AnamnesisSummary patient={patient} anamnesis={anamnesis} />
 
