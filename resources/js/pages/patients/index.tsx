@@ -91,7 +91,7 @@ function DeletePatientDialog({ patient }: { patient: Patient }) {
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="text-destructive hover:text-destructive"
+                    className="w-full text-destructive hover:text-destructive"
                 >
                     Excluir
                 </Button>
@@ -201,8 +201,13 @@ function PatientCard({ patient }: { patient: Patient }) {
                 <AnamnesisBadge patient={patient} />
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                <Button asChild size="sm" variant="secondary">
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-3">
+                <Button
+                    asChild
+                    size="sm"
+                    variant="secondary"
+                    className="w-full"
+                >
                     <Link
                         href={createAppointment({
                             query: { patient_id: patient.id },
@@ -212,7 +217,7 @@ function PatientCard({ patient }: { patient: Patient }) {
                         Agendar
                     </Link>
                 </Button>
-                <Button asChild size="sm" variant="ghost">
+                <Button asChild size="sm" variant="ghost" className="w-full">
                     <Link
                         href={financialEntriesIndex({
                             query: { filter: { patient_id: patient.id } },
@@ -222,12 +227,10 @@ function PatientCard({ patient }: { patient: Patient }) {
                         Financeiro
                     </Link>
                 </Button>
-                <Button asChild size="sm" variant="ghost">
+                <Button asChild size="sm" variant="ghost" className="w-full">
                     <Link href={edit(patient.id)}>Editar</Link>
                 </Button>
-                <div className="ml-auto">
-                    <DeletePatientDialog patient={patient} />
-                </div>
+                <DeletePatientDialog patient={patient} />
             </div>
         </div>
     );
