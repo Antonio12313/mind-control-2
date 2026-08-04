@@ -16,7 +16,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { create, edit, index as patientsIndex } from '@/routes/patients';
+import { create, edit, index as patientsIndex, show } from '@/routes/patients';
 import type { Paginated, Patient } from '@/types/clinic';
 
 type Props = {
@@ -90,7 +90,12 @@ export default function PatientsIndex({ patients, filters }: Props) {
                             {patients.data.map((patient) => (
                                 <tr key={patient.id}>
                                     <td className="px-4 py-3 font-medium">
-                                        {patient.name}
+                                        <Link
+                                            href={show(patient.id)}
+                                            className="hover:underline"
+                                        >
+                                            {patient.name}
+                                        </Link>
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
                                         {patient.document ?? '—'}

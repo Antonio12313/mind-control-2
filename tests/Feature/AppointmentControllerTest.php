@@ -111,4 +111,45 @@ class AppointmentControllerTest extends TestCase
 
         $this->assertDatabaseMissing('appointments', ['id' => $appointment->id]);
     }
+
+    public function test_an_appointment_status_can_be_updated_without_touching_the_rest_of_the_form(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $appointment = Appointment::factory()->create(['status' => 'scheduled']);
+
+        $response = $this->patch(route('appointments.update-status', $appointment), [
+            'status' => 'no_show',
+        ]);
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('appointments', [
+            'id' => $appointment->id,
+            'status' => 'no_show',
+        ]);
+    }
+
+    public function test_marking_an_appointment_status_completed_generates_its_financial_entry(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $patient = Patient::factory()->create(['session_price' => 220]);
+        $appointment = Appointment::factory()->create([
+            'patient_id' => $patient->id,
+            'professional_id' => $user->id,
+            'status' => 'scheduled',
+        ]);
+
+        $this->patch(route('appointments.update-status', $appointment), [
+            'status' => 'completed',
+        ]);
+
+        $this->assertDatabaseHas('financial_entries', [
+            'appointment_id' => $appointment->id,
+            'status' => 'paid',
+            'amount' => '220.00',
+        ]);
+    }
 }

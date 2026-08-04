@@ -1,17 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
 import { Calendar, CheckCircle2, Users } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { AppointmentStatusMenu } from '@/components/appointment-status-menu';
 import { dashboard } from '@/routes';
 import { index as appointmentsIndex } from '@/routes/appointments';
 import { index as patientsIndex } from '@/routes/patients';
 import type { Appointment } from '@/types/clinic';
-
-const STATUS_LABELS: Record<Appointment['status'], string> = {
-    scheduled: 'Agendado',
-    completed: 'Concluído',
-    cancelled: 'Cancelado',
-    no_show: 'Faltou',
-};
 
 type Props = {
     stats: {
@@ -95,9 +88,10 @@ export default function Dashboard({ stats, todayAppointments }: Props) {
                                         })}
                                     </p>
                                 </div>
-                                <Badge variant="secondary">
-                                    {STATUS_LABELS[appointment.status]}
-                                </Badge>
+                                <AppointmentStatusMenu
+                                    appointmentId={appointment.id}
+                                    status={appointment.status}
+                                />
                             </li>
                         ))}
 

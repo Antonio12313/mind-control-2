@@ -1,9 +1,9 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import AppointmentController from '@/actions/App/Http/Controllers/AppointmentController';
+import { AppointmentStatusMenu } from '@/components/appointment-status-menu';
 import Heading from '@/components/heading';
 import { Pagination } from '@/components/pagination';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -20,23 +20,6 @@ import {
     index as appointmentsIndex,
 } from '@/routes/appointments';
 import type { Appointment, Paginated } from '@/types/clinic';
-
-const STATUS_LABELS: Record<Appointment['status'], string> = {
-    scheduled: 'Agendado',
-    completed: 'Concluído',
-    cancelled: 'Cancelado',
-    no_show: 'Faltou',
-};
-
-const STATUS_VARIANTS: Record<
-    Appointment['status'],
-    'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-    scheduled: 'default',
-    completed: 'secondary',
-    cancelled: 'destructive',
-    no_show: 'outline',
-};
 
 export default function AppointmentsIndex({
     appointments,
@@ -90,15 +73,10 @@ export default function AppointmentsIndex({
                                         ).toLocaleString('pt-BR')}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <Badge
-                                            variant={
-                                                STATUS_VARIANTS[
-                                                    appointment.status
-                                                ]
-                                            }
-                                        >
-                                            {STATUS_LABELS[appointment.status]}
-                                        </Badge>
+                                        <AppointmentStatusMenu
+                                            appointmentId={appointment.id}
+                                            status={appointment.status}
+                                        />
                                     </td>
                                     <td className="px-4 py-3 text-right">
                                         <div className="flex justify-end gap-2">

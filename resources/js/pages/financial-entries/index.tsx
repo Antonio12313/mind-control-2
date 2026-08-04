@@ -306,7 +306,7 @@ export default function FinancialEntriesIndex({
                                     <td className="px-4 py-3 text-muted-foreground">
                                         {entry.due_date
                                             ? new Date(
-                                                  entry.due_date,
+                                                  `${entry.due_date}T00:00:00`,
                                               ).toLocaleDateString('pt-BR')
                                             : '—'}
                                     </td>

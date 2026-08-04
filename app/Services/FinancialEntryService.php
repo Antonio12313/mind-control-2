@@ -34,6 +34,7 @@ class FinancialEntryService
                 AllowedFilter::exact('category'),
                 AllowedFilter::exact('payment_method'),
                 AllowedFilter::exact('status'),
+                AllowedFilter::exact('patient_id'),
             )
             ->allowedSorts('due_date', 'created_at')
             ->defaultSort('-due_date')
